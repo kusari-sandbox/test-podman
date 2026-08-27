@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 
 	"github.com/go-openapi/loads"
 	"github.com/go-openapi/strfmt"
@@ -27,6 +28,13 @@ type ValidateSpec struct {
 	// SchemaURL string `long:"schema" description:"The schema url to use" default:"http://swagger.io/v2/schema.json"`
 	SkipWarnings bool `description:"when present will not show up warnings upon validation"                    long:"skip-warnings"`
 	StopOnError  bool `description:"when present will not continue validation after critical errors are found" long:"stop-on-error"`
+}
+
+// Usage documents the spec argument in the help message.
+//
+// It replaces the "[validate-OPTIONS]" placeholder the flags parser renders by default.
+func (c ValidateSpec) Usage() string {
+	return "[validate-OPTIONS] {spec}"
 }
 
 // Execute validates the spec.
@@ -61,11 +69,12 @@ func (c *ValidateSpec) Execute(args []string) error {
 		}
 	}
 	if result.HasErrors() {
-		str := fmt.Sprintf(invalidSpecMsg, swaggerDoc, specDoc.Version())
+		var buf strings.Builder
+		fmt.Fprintf(&buf, invalidSpecMsg, swaggerDoc, specDoc.Version())
 		for _, desc := range result.Errors {
-			str += fmt.Sprintf("- %s\n", desc.Error())
+			fmt.Fprintf(&buf, "- %s\n", desc.Error())
 		}
-		return errors.New(str)
+		return errors.New(buf.String())
 	}
 
 	return nil
