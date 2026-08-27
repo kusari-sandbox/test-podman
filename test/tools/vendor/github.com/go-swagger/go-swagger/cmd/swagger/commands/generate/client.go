@@ -4,8 +4,6 @@
 package generate
 
 import (
-	"log"
-
 	"github.com/go-swagger/go-swagger/generator"
 )
 
@@ -33,9 +31,14 @@ type Client struct {
 	Name string `description:"the name of the application, defaults to a mangled value of info.title" long:"name" short:"A"`
 }
 
+// Usage documents the spec argument in the help message.
+func (c Client) Usage() string {
+	return usageWithSpec("client")
+}
+
 // Execute runs this command.
-func (c *Client) Execute(_ []string) error {
-	return createSwagger(c)
+func (c *Client) Execute(args []string) error {
+	return createSwagger(c, args)
 }
 
 // apply options.
@@ -63,13 +66,5 @@ func (c *Client) generate(opts *generator.GenOpts) error {
 }
 
 func (c *Client) log(_ string) {
-	log.Println(`Generation completed!
-
-For this generation to compile you need to have some packages in your go.mod:
-
-	* github.com/go-openapi/errors
-	* github.com/go-openapi/runtime
-	* github.com/go-openapi/strfmt
-
-You can get these now with: go mod tidy`)
+	noticeImports()
 }

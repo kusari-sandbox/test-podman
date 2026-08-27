@@ -39,6 +39,13 @@ type MixinSpec struct {
 	IgnoreConflicts        bool           `description:"Ignore conflict"                                                                                            long:"ignore-conflicts"`
 }
 
+// Usage documents the spec arguments in the help message.
+//
+// It replaces the "[mixin-OPTIONS]" placeholder the flags parser renders by default.
+func (c MixinSpec) Usage() string {
+	return "[mixin-OPTIONS] {primary spec} {mixin spec}..."
+}
+
 // Execute runs the mixin command which merges Swagger 2.0 specs into
 // one spec
 //
@@ -83,7 +90,7 @@ func (c *MixinSpec) Execute(args []string) error {
 	if c.ExpectedCollisionCount > 0 {
 		// return the number of unexpected collisions as command exit code.
 		// Use shell $? to get the actual number of collisions (it has to be non-zero)
-		if len(collisions) > 0 && len(collisions) != int(c.ExpectedCollisionCount) {
+		if len(collisions) > 0 && len(collisions) != int(c.ExpectedCollisionCount) { // CLI flag value, overflow is not a concern
 			os.Exit(len(collisions))
 		}
 
